@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectRole {
+  owner
+  admin
+  editor
+  viewer
+}
+
+model User {
+  id           String          @id @default(cuid())
+  email        String          @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime        @default(now())
+  projects     Project[]
+  memberships  ProjectMember[]
+  auditLogs    AuditLog[]
+}
+
+model Project {
+  id          String          @id @default(cuid())
+  name        String
+  ownerId     String
+  owner       User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime        @default(now())
+  files       File[]
+  members     ProjectMember[]
+  sessions    Session[]
+  auditLogs   AuditLog[]
+}
+
+model ProjectMember {
+  id        String      @id @default(cuid())
+  projectId String
+  userId    String
+  role      ProjectRole
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+}
+
+model File {
+  id        String     @id @default(cuid())
+  projectId String
+  path      String
+  content   String     @db.Text
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  snapshots Snapshot[]
+
+  @@index([projectId])
+  @@unique([projectId, path])
+}
+
+model Snapshot {
+  id         String   @id @default(cuid())
+  fileId      String
+  content     String   @db.Text
+  merkleHash  String
+  createdAt   DateTime @default(now())
+  file        File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([fileId])
+}
+
+model Session {
+  id        String      @id @default(cuid())
+  projectId String
+  tokenHash String
+  role      ProjectRole
+  expiresAt DateTime
+  revoked   Boolean     @default(false)
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([tokenHash])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  projectId String
+  metadata  Json?
+  timestamp DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@index([userId])
+}
