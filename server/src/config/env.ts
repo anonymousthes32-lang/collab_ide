@@ -12,7 +12,9 @@ export const env = {
   redisUrl: requireVar(process.env.REDIS_URL, 'REDIS_URL'),
   jwtSecret: requireVar(process.env.JWT_SECRET, 'JWT_SECRET'),
   clientOrigin: requireVar(process.env.CLIENT_ORIGIN, 'CLIENT_ORIGIN'),
-  dockerSocketPath: process.env.DOCKER_SOCKET_PATH ?? '/var/run/docker.sock'
+  dockerSocketPath: process.env.DOCKER_SOCKET_PATH ?? '/var/run/docker.sock',
+  googleAiKey: process.env.GOOGLE_AI_KEY ?? '',
+  googleAiModel: process.env.GOOGLE_AI_MODEL ?? 'gemini-1.5-flash'
 };
 
 export const isProd = env.nodeEnv === 'production';

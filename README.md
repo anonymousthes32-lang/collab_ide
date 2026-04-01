@@ -6,6 +6,7 @@ Production-oriented monorepo scaffold for a collaborative cloud IDE with secure 
 
 ```bash
 cp .env.example .env
+# set GOOGLE_AI_KEY in .env
 docker compose up --build
 ```
 
@@ -18,5 +19,5 @@ docker compose up --build
 - File APIs with path normalization and size caps
 - Snapshot creation/restoration with dedupe + retention
 - Secure share token hashing
-- SSE AI streaming endpoint
+- SSE AI endpoint backed by Google Gemini (via GOOGLE_AI_KEY)
 - Dockerized compose stack (client/server/postgres/redis)
